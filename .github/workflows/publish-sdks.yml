@@ -165,7 +165,7 @@ jobs:
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
           echo "Publishing via GitHub Actions OIDC Trusted Publishing."
-          npm publish --provenance --access public
+          npm publish --provenance --access public --loglevel verbose
 
   publish-pypi:
     name: Publish tinplate to PyPI (OIDC)
