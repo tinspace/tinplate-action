@@ -1,6 +1,6 @@
 {
   "name": "@tinspace/tinplate-sdk",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Zero-dependency TypeScript & JavaScript SDK for the Tinplate Offline AI Agent Security & Guardrails Edge Gateway.",
   "publishConfig": {
     "access": "public"
