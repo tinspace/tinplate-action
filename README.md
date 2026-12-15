@@ -89,12 +89,12 @@ Pass your Pro/Team Bearer token in the `Authorization` header (`Authorization: B
 
 ---
 
-## 4. CLI, REST & SDKs (`v2.0.1`)
+## 4. CLI, REST & SDKs (`v2.0.2`)
 
 ![Tinplate CLI & Guardrails Demo](https://github.com/tinspace/tinplate-action/raw/main/docs/media/tinplate-cli-guardrails.gif)
 
-- **TypeScript / JavaScript (`npm install @tinspace/tinplate-sdk`):** Zero-dependency client (`v2.0.1`) for Node 18+, Cloudflare Workers, Deno, Bun, Vercel AI SDK, OpenAI, and Anthropic, including offline Ed25519/ES256 JWKS receipt verification (`verifyReceiptOffline()`).
-- **Python (`pip install tinplate`):** Zero-dependency stdlib client (`v2.0.1`) with built-in adapters for LangChain, LlamaIndex, CrewAI, and PydanticAI.
+- **TypeScript / JavaScript (`npm install @tinspace/tinplate-sdk`):** Zero-dependency client (`v2.0.2`) for Node 18+, Cloudflare Workers, Deno, Bun, Vercel AI SDK, OpenAI, and Anthropic, including offline Ed25519/ES256 JWKS receipt verification (`verifyReceiptOffline()`).
+- **Python (`pip install tinplate`):** Zero-dependency stdlib client (`v2.0.2`) with built-in adapters for LangChain, LlamaIndex, CrewAI, and PydanticAI.
 
 ```bash
 # Screen untrusted text via REST (returns HTTP 402 payment challenge if unkeyed, or pass Bearer key)
@@ -131,7 +131,20 @@ const restored = await tp.piiRedactorRestore({
 - **Regex ReDoS Auditor (`/v1/regex-safety`):** Catch catastrophic backtracking before shipping regular expressions.
 - **Turnkey Presets (`llm-ingest-safe`, `llm-output-safe`, `agent-pre-exec`):** Run multi-step security bundles in 1 call with cryptographic audit receipts (`?receipt=true`).
 
-### Example 1 — Secret Scanner via RapidAPI
+### Example 1 — Agent Pre-Execution Preset via Direct Polar (`tp_...`) Bearer Key (Default)
+
+```yaml
+- name: Tinplate Agent Security Gate
+  uses: tinspace/tinplate-action@v2.0.2
+  with:
+    api_key: ${{ secrets.TINPLATE_API_KEY }}
+    provider: bearer
+    preset: agent-pre-exec
+    payload: '{"input":"rm -rf /"}'
+    fail_on_block: "true"
+```
+
+### Example 2 — Secret Scanner via Optional RapidAPI Marketplace
 
 ```yaml
 - name: Build scan payload safely
@@ -142,7 +155,7 @@ const restored = await tp.piiRedactorRestore({
     printf 'payload=%s\n' "$(jq -n -c --arg text "$COMMIT_MSG" '{text: $text, mode: "mask"}')" >> "$GITHUB_OUTPUT"
 
 - name: Tinplate Secret Scan
-  uses: tinspace/tinplate-action@sdk-v2.0.1
+  uses: tinspace/tinplate-action@v2.0.2
   with:
     api_key: ${{ secrets.RAPIDAPI_KEY }}
     provider: rapidapi
@@ -152,25 +165,12 @@ const restored = await tp.piiRedactorRestore({
     fail_on_block: "true"
 ```
 
-### Example 2 — Agent Pre-Execution Preset via Direct Polar (`tp_...`) Bearer Key
-
-```yaml
-- name: Tinplate Agent Security Gate
-  uses: tinspace/tinplate-action@sdk-v2.0.1
-  with:
-    api_key: ${{ secrets.TINPLATE_API_KEY }}
-    provider: bearer
-    preset: agent-pre-exec
-    payload: '{"input":"rm -rf /"}'
-    fail_on_block: "true"
-```
-
 ### Inputs
 
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
-| `api_key` | Yes | — | RapidAPI Key or Direct Bearer Key |
-| `provider` | No | `rapidapi` | `rapidapi` or `bearer` |
+| `api_key` | Yes | — | Direct Bearer Key (`tp_...`) or RapidAPI Key |
+| `provider` | No | `bearer` | `bearer` (default) or `rapidapi` (auto-selects `rapidapi` when `rapidapi_host` is set) |
 | `rapidapi_host` | No | `""` | RapidAPI host (`*.p.rapidapi.com`) when `provider` is `rapidapi` |
 | `base_url` | No | `https://api.tinplate.dev` | Override target base URL |
 | `preset` | No | `""` | Optional preset (`llm-ingest-safe`, `llm-output-safe`, `agent-pre-exec`) |
